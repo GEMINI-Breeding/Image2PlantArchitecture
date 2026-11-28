@@ -456,25 +456,48 @@ def create_comparison_figure(checkpoint_path, dataset_path, output_path="paper_f
 
 def main():
     """Main function to generate figures."""
-    dataset_path = "/home/lion397/datasets/GEMINI/plant_architecture/20250311_Sideview_40Days"
-    checkpoint_path = "/home/lion397/codes/Image2PlantArchitecture/log/20250713_TrainOnFarm/dinov2-base_448_RGB_TopView_gpt2-medium/results"
-    
+    import argparse
+    parser = argparse.ArgumentParser(description="Generate paper figures from trained model predictions")
+    parser.add_argument(
+        "--dataset_path",
+        type=str,
+        default=os.environ.get("DATASET_PATH", "./data/cowpea_dataset"),
+        help="Path to the dataset directory",
+    )
+    parser.add_argument(
+        "--checkpoint_path",
+        type=str,
+        default="heesup/dinov2-base_448_RGB_Sideview_gpt2-medium",
+        help="Hugging Face model ID or local path to checkpoint directory",
+    )
+    parser.add_argument(
+        "--output_dir",
+        type=str,
+        default=".",
+        help="Directory to save generated figures",
+    )
+    args = parser.parse_args()
+
+    os.makedirs(args.output_dir, exist_ok=True)
+    dataset_path = args.dataset_path
+    checkpoint_path = args.checkpoint_path
+
     # Generate journal-quality figure with side-by-side comparison
     print("\n=== Generating journal figure (5 samples) ===")
     create_journal_figure(
         checkpoint_path=checkpoint_path,
         dataset_path=dataset_path,
-        output_path="paper_figures_journal.png",
+        output_path=os.path.join(args.output_dir, "paper_figures_journal.png"),
         n_samples=5,
         growth_stages=["09", "19", "29", "39"]
     )
-    
+
     # Also generate the alternative 2x2 comparison figure
     print("\n=== Generating comparison figure ===")
     create_comparison_figure(
         checkpoint_path=checkpoint_path,
         dataset_path=dataset_path,
-        output_path="paper_figures_comparison.png"
+        output_path=os.path.join(args.output_dir, "paper_figures_comparison.png")
     )
 
 

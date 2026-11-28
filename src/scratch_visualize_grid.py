@@ -146,7 +146,7 @@ class PlantSequenceVisualizer:
 
 
 if __name__ == '__main__':
-    base_path = '../log/20250430_TrainValTestByPlotMoreData/dinov2-small_448_Sideview_gpt2-medium/results-80000/test_20250528'
+    base_path = os.environ.get("RESULTS_DIR", "./eval_results")
     indices = [5, 10]  # Just 2 samples for quick verification
     fig, results = create_plant_comparison_grid(base_path, indices, cols=2)
     plt.savefig('plant_comparison_grid_preview.png', dpi=150, bbox_inches='tight')

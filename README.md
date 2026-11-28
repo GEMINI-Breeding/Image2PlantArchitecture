@@ -41,12 +41,18 @@ Yun H, Uyehara IK, Droutsas I, Ranario E, Diepenbrock CH, Bailey BN and Earles J
 ```text
 ├── CowpeaSimulator/      # C++ plant simulation code and Helios integration
 ├── models/               # PyTorch model definitions (Dinov2 + GPT-2)
+├── splits/               # Reproducible dataset split definitions
+│   └── dataset_splits.json
 ├── src/                  # Python source code for training and evaluation
 │   ├── train.py          # Main training script
+│   ├── evaluate.py       # Standalone EMD, Helios trait, and baseline evaluation
+│   ├── calc_metric.py    # Autoregressive BLEU-4 and ROUGE-L evaluation
+│   ├── paper_figures.py  # Publication figure generation script
 │   ├── plant_dataset.py  # Data loading and augmentation
 │   ├── plant_tokenizer.py# XML to token conversion logic
 │   └── test.ipynb        # Inference and visualization notebook
-├── environment_cuda.yml  # Conda environment for GPU training
+├── environment.yml       # Conda environment (Python 3.12, CUDA 12.4)
+├── environment_cuda.yml  # Alternative conda environment for GPU training
 └── run_experiments.sh    # Shell script for batch experiments
 ```
 
@@ -55,18 +61,20 @@ Yun H, Uyehara IK, Droutsas I, Ranario E, Diepenbrock CH, Bailey BN and Earles J
 ### 1. Python Environment
 Create and activate the conda environment:
 ```bash
-conda env create -f environment_cuda.yml -p .env
+conda env create -f environment.yml -p .env
 conda activate .env
 ```
 
 ### 2. Build the Helios Simulator
-The simulator is required for re-rendering generated XML files into 3D models:
+The simulator is required for re-rendering generated XML files into 3D models and computing bulk plant traits:
 ```bash
 cd CowpeaSimulator
 mkdir build && cd build
 cmake -DCMAKE_BUILD_TYPE=Release ..
 make -j$(nproc)
 ```
+
+> **Helios Version Note:** The `CowpeaSimulator/libs/Helios` submodule is pinned to **Helios v1.3.31** (`c4a720985`). While the manuscript notes `v1.3.14` for the simulator framework, XML plant serialization (`writePlantStructureXML` / `readPlantStructureXML`) was introduced in Helios `v1.3.18`, and `CowpeaSimulator` is verified and built against `v1.3.31`.
 
 ## Datasets
 
@@ -90,6 +98,22 @@ dataset = (
 loader = DataLoader(dataset, batch_size=32, num_workers=4)
 ```
 
+### Dataset Splits & Reproducibility
+
+All experiments use a deterministic plot-level split (`seed = 42` in `src/train.py`, see [splits/dataset_splits.json](splits/dataset_splits.json)) across 10,000 simulated plots (`0000`–`9999`, 40 growth days per plot = 400,000 samples) so no plant plot is shared across splits:
+
+- **Train (`80%`)**: plots `0000`–`7999` (8,000 plots / 320,000 samples)
+- **Validation (`10%`)**: plots `8000`–`8999` (1,000 plots / 40,000 samples)
+- **Paper Test Set (`1%`)**: plots `9000`–`9099` (100 plots / 4,000 samples, `test_ratio=0.01` in `src/train.py`; used for Table 3, EMD, and trait MAPE evaluations)
+- **Held-out Test (`9%`)**: plots `9100`–`9999` (900 plots / 36,000 samples; together with `9000`–`9099` forms the full 10% test partition in `src/calc_metric.py`)
+
+## Pretrained Models
+
+| Model | Encoder | Decoder | View / Resolution | BLEU-4 | ROUGE-L | Hugging Face |
+| :--- | :--- | :--- | :--- | :---: | :---: | :--- |
+| **Best Paper Model** | `facebook/dinov2-base` (ViT-B) | `gpt2-medium` | Multi-view / 448×448 | **94.00%** | **0.5182** | [heesup/dinov2-base_448_RGB_Sideview_gpt2-medium](https://huggingface.co/heesup/dinov2-base_448_RGB_Sideview_gpt2-medium) |
+| **Lightweight Model** | `facebook/dinov2-small` (ViT-S) | `gpt2-medium` | Multi-view / 448×448 | 84.27% | 0.5175 | [heesup/dinov2-small_448_Sideview_gpt2-medium](https://huggingface.co/heesup/dinov2-small_448_Sideview_gpt2-medium) |
+
 ## Usage
 
 ### Training
@@ -103,6 +127,19 @@ python src/train.py \
     --batch_size 4 \
     --epoch 4
 ```
+
+### Evaluation
+1. **Token-level metrics (BLEU-4 & ROUGE-L)** and XML export are run via `src/calc_metric.py` (automatically invoked after training in `src/train.py`).
+2. **Organ parameter distributions (EMD), Helios-simulated bulk traits (MAPE / RMSE / R²), leaf inclination angle EMD, and ViT-B linear regression baseline** can be evaluated standalone via `src/evaluate.py`:
+```bash
+python src/evaluate.py \
+    --pred_dir path/to/benchmark_results/pred \
+    --gt_dir path/to/benchmark_results/gt_raw \
+    --output_dir ./eval_results \
+    --run_emd \
+    --run_traits
+```
+Pass `--run_baseline --images_dir path/to/rendered_images` to also train and compare the ViT-B + image-metadata linear regression baseline.
 
 ### Inference
 You can perform inference using the `PlantArchitectureModel` class. The following example demonstrates how to generate plant tokens from an image and convert them into a structured XML representation.
@@ -118,7 +155,7 @@ from src.string_to_xml_to_vec import vec2xml
 from src.linked_xml_to_recursive_xml import recursive_to_linked, pretty_print_xml
 
 # Load model and processor
-checkpoint_path = "heesup/dinov2-small_448_Sideview_gpt2-medium"
+checkpoint_path = "heesup/dinov2-base_448_RGB_Sideview_gpt2-medium"
 model = PlantArchitectureModel.from_pretrained(checkpoint_path, torch_dtype=torch.float16).to("cuda")
 model.eval()
 

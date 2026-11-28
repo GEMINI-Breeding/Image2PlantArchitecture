@@ -184,3 +184,6 @@ src/attention_output*
 temp_render/*
 copilot_generated/*
 archived/
+for_paper/
+paper_figures_cache/
+.omc/

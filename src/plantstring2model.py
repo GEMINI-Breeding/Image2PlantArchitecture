@@ -156,4 +156,4 @@ class plantstring2model:
 # Test 
 if __name__ == "__main__":
     p2m = plantstring2model("src/PlantString2Model/build", "PlantString2Model", display=":11.0")
-    p2m.run("/home/lion397/codes/Image2PlantArchitecture/src/plant_string.txt")
+    p2m.run(os.path.join(os.path.dirname(os.path.abspath(__file__)), "plant_string.txt"))

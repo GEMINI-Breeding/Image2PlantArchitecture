@@ -1,0 +1,35 @@
+{
+  "seed": 42,
+  "total_plots": 10000,
+  "days_per_plot": 40,
+  "total_samples": 400000,
+  "split_method": "Deterministic plot-level split by sorted plot ID (no plot leakage across splits)",
+  "splits": {
+    "train": {
+      "plot_range": ["0000", "7999"],
+      "num_plots": 8000,
+      "num_samples": 320000,
+      "ratio": 0.8
+    },
+    "val": {
+      "plot_range": ["8000", "8999"],
+      "num_plots": 1000,
+      "num_samples": 40000,
+      "ratio": 0.1
+    },
+    "test_paper": {
+      "plot_range": ["9000", "9099"],
+      "num_plots": 100,
+      "num_samples": 4000,
+      "ratio": 0.01,
+      "note": "Evaluated in Table 3 and trait/EMD analyses (train.py test_ratio=0.01)"
+    },
+    "test_remaining": {
+      "plot_range": ["9100", "9999"],
+      "num_plots": 900,
+      "num_samples": 36000,
+      "ratio": 0.09,
+      "note": "Remaining held-out plots; plots 9000-9999 form the full 10% test partition"
+    }
+  }
+}

@@ -210,7 +210,7 @@ if __name__ == "__main__":
         test_angle_conversion(-angle)
 
     from plant_dataset import PlantDataset
-    dataset_dir = "/home/lion397/codes/Image2PlantArchitecture/data/generated_dataset_Sep22_black"
+    dataset_dir = os.environ.get("DATASET_PATH", "./data/cowpea_dataset")
     train_dataset = PlantDataset(dataset_dir, plot=["000", "001", "002",], load_depth=True, preload=False,
                                  process_leaf=False,
                                  image_size=224)

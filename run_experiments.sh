@@ -1,8 +1,8 @@
 #!/bin/bash
 nvidia-smi
 # Script to run multiple experiments with different configurations
-TODAY_DATE="20250713_TrainOnFarm"
-DATASET_PATH="/home/lion397/GEMINI/heesup/dataset/plant_architecture/20250311_Sideview_40Days"
+TODAY_DATE="${TODAY_DATE:-$(date +%Y%m%d)}"
+DATASET_PATH="${DATASET_PATH:-./data/cowpea_dataset}"
 
 # Check node information
 if [ -z "$NODE_ID" ]; then
@@ -15,12 +15,18 @@ echo "Running on Node ID: $NODE_ID"
 MAIN_LOG_DIR="log/${TODAY_DATE}"
 mkdir -p $MAIN_LOG_DIR
 echo "Created main log directory: $MAIN_LOG_DIR"
-NUM_CPUS=$(nproc)
-NUM_WORKERS=$((NUM_CPUS/(NUM_GPUS*2)))
 
-# Get number of available GPUs
+# Get number of available GPUs and CPUs
 if [ -z "$NUM_GPUS" ]; then
-    NUM_GPUS=$(nvidia-smi --query-gpu=name --format=csv,noheader | wc -l)
+    NUM_GPUS=$(nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | wc -l)
+fi
+if [ -z "$NUM_GPUS" ] || [ "$NUM_GPUS" -lt 1 ]; then
+    NUM_GPUS=1
+fi
+NUM_CPUS=$(nproc)
+NUM_WORKERS=$((NUM_CPUS / (NUM_GPUS * 2)))
+if [ "$NUM_WORKERS" -lt 1 ]; then
+    NUM_WORKERS=1
 fi
 echo "Using $NUM_GPUS GPUs for training"
 
@@ -81,7 +87,7 @@ for IMAGE_SIZE in "${IMAGE_SIZES[@]}"; do
                     
                     # Run the experiment (Use one gpu per node)
                     if [ "$NUM_GPUS" -gt 1 ]; then
-                        (accelerate launch --multi_gpu --num_processes=$NUM_GPUS src/train_hf.py \
+                        (accelerate launch --multi_gpu --num_processes=$NUM_GPUS src/train.py \
                             --image_size $IMAGE_SIZE \
                             --side_view $SIDE_VIEW \
                             --preload $PRELOAD \
@@ -96,7 +102,7 @@ for IMAGE_SIZE in "${IMAGE_SIZES[@]}"; do
                             --num_workers $NUM_WORKERS \
                             --exp_name $EXP_NAME 2>&1 | tee -a "${EXP_DIR}/log_node${NODE_ID}.txt")
                     else
-                        (python src/train_hf.py \
+                        (python src/train.py \
                             --image_size $IMAGE_SIZE \
                             --side_view $SIDE_VIEW \
                             --preload $PRELOAD \

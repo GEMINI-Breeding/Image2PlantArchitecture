@@ -318,8 +318,8 @@ if __name__ == "__main__":
     parser.add_argument('--preload', type=str, default='False', help='Preload dataset into memory')
     parser.add_argument('--encoder_checkpoint', type=str, default='facebook/dinov2-small', help='Encoder checkpoint to use')
     parser.add_argument('--decoder_checkpoint', type=str, default='gpt2-medium', help='Decoder checkpoint to use')
-    parser.add_argument('--dataset_path', type=str, default='/home/lion397/datasets/GEMINI/plant_architecture/20250311_Sideview_40Days', help='Path to the dataset')
-    parser.add_argument('--today_date_str', type=str, default="20250430_TrainValTestByPlotMoreData", help='Date string for experiment naming')
+    parser.add_argument('--dataset_path', type=str, default=os.environ.get('DATASET_PATH', './data/cowpea_dataset'), help='Path to the dataset')
+    parser.add_argument('--today_date_str', type=str, default="experiment", help='Date string for experiment naming')
     parser.add_argument('--exp_name', type=str, default="dinov2-small_448_Sideview_gpt2-medium", help='Experiment name')
     parser.add_argument('--curriculum', default='False', help='Use curriculum learning')
     parser.add_argument('--epoch', type=int, default=1, help='Number of traninig epochs')
@@ -330,7 +330,7 @@ if __name__ == "__main__":
     parser.add_argument('--rnd_crop', type=str, default='False', help='Number of traninig epochs')
     parser.add_argument('--rnd_erase', type=str, default='False', help='Number of traninig epochs')
     parser.add_argument('--use_depth', type=str, default='False', help='Use Depth instead of RGB')
-    parser.add_argument('--push_to_hub', type=str, default='True', help='Push model to huggingface hub')
+    parser.add_argument('--push_to_hub', type=str, default='False', help='Push model to huggingface hub')
     parser.add_argument('--debug', type=str, default='False', help='Use debug mode')
 
 

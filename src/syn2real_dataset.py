@@ -348,8 +348,8 @@ def draw_bbox(img, bbox, selected_labels="all"):
 if __name__ == '__main__':
     
     # Load the dataset
-    # syn2real_dataset = Syn2RealDataset(root_dir='/home/lion397/codes/cvae-real2syn/Syn2Real_cowpea', transform=transform)
-    syn2real_dataset = Syn2RealDataset(root_dir='/home/lion397/codes/cvae-real2syn/Syn2Real_cowpea', transform=[])
+    syn2real_root = os.environ.get("SYN2REAL_DATASET_PATH", "./data/Syn2Real_cowpea")
+    syn2real_dataset = Syn2RealDataset(root_dir=syn2real_root, transform=[])
     #item = syn2real_dataset[-1]
     
     syn2real_dataset[637]

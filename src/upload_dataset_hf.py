@@ -71,7 +71,7 @@ if __name__ == "__main__":
                         default="",
                         help="Path to the dataset directory")
     parser.add_argument("--repo_id", type=str, required=True, help="Hugging Face repository ID (e.g., 'username/dataset-name')")
-    parser.add_argument("--token", type=str, required=True, help="Hugging Face API token with write access")
+    parser.add_argument("--token", type=str, default=None, help="Hugging Face API token with write access (optional if logged in via CLI)")
     parser.add_argument("--public", action="store_true", help="Make the repository public (default: private)")
 
     args = parser.parse_args()
