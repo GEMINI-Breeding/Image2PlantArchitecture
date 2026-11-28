@@ -1,5 +1,11 @@
 # Image2PlantArchitecture
 
+[![Paper](https://img.shields.io/badge/Paper-Frontiers%20in%20AI-blue)](https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2026.1844338/full)
+[![DOI](https://img.shields.io/badge/DOI-10.3389%2Ffrai.2026.1844338-green)](https://doi.org/10.3389/frai.2026.1844338)
+[![arXiv](https://img.shields.io/badge/arXiv-2603.22622-b31b1b)](https://arxiv.org/abs/2603.22622)
+
+Official code for the paper **"A vision language model for generating XML-based organ-level plant architecture representations of cowpea from simulated images"**, published in *Frontiers in Artificial Intelligence* (2026). [[Paper]](https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2026.1844338/full) [[arXiv]](https://arxiv.org/abs/2603.22622)
+
 A Vision Language Model (VLM) for generating XML-based, organ-level 3D plant architecture representations from images. This project focuses on cowpea (Vigna unguiculata) and utilizes synthetic data generated via the Helios 3D plant simulator to train a model capable of reconstructing detailed structural parameters from 2D imagery.
 
 ## Overview
@@ -16,14 +22,19 @@ Key contributions:
 If you use this code or dataset in your research, please cite:
 
 ```bibtex
-@article{yun2025vision,
-  title={A Vision Language Model for Generating XML-based Organ-level Plant Architecture Representations of Cowpea from Simulated Images},
-  author={Heesup Yun and Isaac Kazuo Uyehara and Ioannis Droutsas and Earl Ranario and Christine H. Diepenbrock and Brian N. Bailey and J. Mason Earles},
-  journal={arXiv preprint arXiv:2603.22622},
+@article{yun2026vision,
+  title={A vision language model for generating XML-based organ-level plant architecture representations of cowpea from simulated images},
+  author={Yun, Heesup and Uyehara, Isaac Kazuo and Droutsas, Ioannis and Ranario, Earl and Diepenbrock, Christine H. and Bailey, Brian N. and Earles, J. Mason},
+  journal={Frontiers in Artificial Intelligence},
+  volume={9},
+  pages={1844338},
   year={2026},
-  url={https://arxiv.org/abs/2603.22622}
+  doi={10.3389/frai.2026.1844338},
+  url={https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2026.1844338/full}
 }
 ```
+
+Yun H, Uyehara IK, Droutsas I, Ranario E, Diepenbrock CH, Bailey BN and Earles JM (2026) A vision language model for generating XML-based organ-level plant architecture representations of cowpea from simulated images. *Front. Artif. Intell.* 9:1844338. doi: [10.3389/frai.2026.1844338](https://doi.org/10.3389/frai.2026.1844338)
 
 ## Repository Structure
 
