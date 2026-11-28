@@ -68,6 +68,28 @@ cmake -DCMAKE_BUILD_TYPE=Release ..
 make -j$(nproc)
 ```
 
+## Datasets
+
+The dataset is available on Hugging Face at [heesup/Cowpea-Architecture-XML](https://huggingface.co/datasets/heesup/Cowpea-Architecture-XML), packaged in **WebDataset (WDS)** format (40 `.tar` shards, ~81 GB) to avoid file system overhead and rate-limiting issues during large-scale training. Each sample is a `.jpeg` image paired with its organ-level architecture `.xml`.
+
+### Loading Data with WebDataset
+
+```python
+import webdataset as wds
+from torch.utils.data import DataLoader
+
+url = "https://huggingface.co/datasets/heesup/Cowpea-Architecture-XML/resolve/main/shard-{000000..000039}.tar"
+
+dataset = (
+    wds.WebDataset(url)
+    .shuffle(1000)
+    .decode("rgb")
+    .to_tuple("jpeg", "xml")
+)
+
+loader = DataLoader(dataset, batch_size=32, num_workers=4)
+```
+
 ## Usage
 
 ### Training
